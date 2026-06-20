@@ -8,7 +8,14 @@ replays/
 *.rpl
 *.log
 *.cpuprofile
+*.pid
 .env
+*.mix
+*.mmx
+*.bag
+*.idx
+*.aud
+*.bik
 *.ini
 *.map
 *.mpr

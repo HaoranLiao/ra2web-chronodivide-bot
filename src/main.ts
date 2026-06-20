@@ -6,6 +6,45 @@ import { Countries } from "./bot/logic/common/utils.js";
 
 // The game will automatically end after this time. This is to handle stalemates.
 const MAX_GAME_LENGTH_SECONDS: number | null = 7200; // 7200 = two hours
+const REQUIRED_ONLINE_ENV = [
+    "SERVER_URL",
+    "CLIENT_URL",
+    "ONLINE_BOT_NAME",
+    "ONLINE_BOT_PASSWORD",
+    "PLAYER_NAME",
+] as const;
+
+function isPlaceholder(value: string | undefined) {
+    return (
+        !value ||
+        value === "username_of_your_bot" ||
+        value === "password_of_your_bot" ||
+        value === "username_of_human_account"
+    );
+}
+
+function validateOnlineEnv() {
+    const missing = REQUIRED_ONLINE_ENV.filter((key) => isPlaceholder(process.env[key]));
+    if (missing.length) {
+        throw new Error(
+            `Missing online bot configuration: ${missing.join(
+                ", ",
+            )}. Run Setup_RA2_Bot.command or fill out .env before starting online mode.`,
+        );
+    }
+
+    if (process.env.ONLINE_BOT_NAME === process.env.PLAYER_NAME) {
+        throw new Error("ONLINE_BOT_NAME and PLAYER_NAME must be two different ChronoDivide accounts.");
+    }
+
+    if (!process.env.SERVER_URL!.match(/^wss?:\/\//)) {
+        throw new Error("SERVER_URL must start with ws:// or wss://.");
+    }
+
+    if (!process.env.CLIENT_URL!.match(/^https?:\/\//)) {
+        throw new Error("CLIENT_URL must start with http:// or https://.");
+    }
+}
 
 async function main() {
     /*
@@ -46,6 +85,10 @@ async function main() {
     const botName6 = `Sam${timestamp}`;
     const botName7 = `Ben${timestamp}`;
     const botName8 = `Jim${timestamp}`;
+
+    if (process.env.ONLINE_MATCH) {
+        validateOnlineEnv();
+    }
 
     await cdapi.init(process.env.MIX_DIR || "./");
 
